@@ -8,3 +8,9 @@ requests==2.31.0
 python-dotenv==1.0.0
 gunicorn==21.2.0
 whitenoise==6.6.0
+PyPDF2>=3.0.0
+groq>=0.4.0
+sumy>=0.11.0
+nltk>=3.8.0
+psycopg2-binary>=2.9.0
+dj-database-url>=2.1.0

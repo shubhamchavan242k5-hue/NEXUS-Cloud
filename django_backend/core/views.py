@@ -12,14 +12,31 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegisterSerializer, UserSerializer
 
 # --- HTML VIEWS ---
+def landing_view(request):
+    """Landing page: show if not logged in, redirect to dashboard if logged in."""
+    if request.user.is_authenticated:
+        return redirect("/dashboard/")
+    return render(request, "landing.html")
+
 def login_view(request):
     if request.method == "POST":
         u, p = request.POST.get("username"), request.POST.get("password")
         user = authenticate(request, username=u, password=p)
         if user:
             login(request, user)
-            return redirect("/")
+            return redirect("/dashboard/")
         messages.error(request, "Invalid credentials")
+    return render(request, "login.html")
+
+def login_view_redirect(request):
+    """Alias: redirect /login/ to /login/ but with error support"""
+    if request.method == "POST":
+        u, p = request.POST.get("username"), request.POST.get("password")
+        user = authenticate(request, username=u, password=p)
+        if user:
+            login(request, user)
+            return redirect("/dashboard/")
+        return render(request, "login.html", {"error": "Invalid username or password"})
     return render(request, "login.html")
 
 def register_view(request):
@@ -34,7 +51,7 @@ def register_view(request):
 
 def logout_view(request):
     logout(request)
-    return redirect("/login/")
+    return redirect("/")
 
 # --- REST API FOR CLIENT ---
 @api_view(['POST'])

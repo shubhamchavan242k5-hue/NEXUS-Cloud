@@ -12,5 +12,11 @@ services:
         generateValue: true
       - key: ALLOWED_HOSTS
         value: .onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://nexus-cloud.onrender.com
       - key: PYTHON_VERSION
         value: 3.11
+      - key: USER_STORAGE_LIMIT_MB
+        value: 100
+      - key: GROQ_API_KEY
+        sync: false

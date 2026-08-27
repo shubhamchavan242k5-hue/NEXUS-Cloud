@@ -15,3 +15,8 @@ dist/
 build/
 .DS_Store
 Thumbs.db
+_create_ai.py
+_gen2.py
+_gen_upload.py
+deploy.py
+.freebuff/

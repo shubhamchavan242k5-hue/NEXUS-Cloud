@@ -165,31 +165,17 @@ def ai_analyze_file(request, file_id):
         return JsonResponse({"error": "Content missing locally."}, status=404)
 
     try:
-        with open(path, 'rb') as f:
-            raw_data = f.read()
-        try:
-            content = decrypt(raw_data).decode('utf-8', errors='ignore')
-        except:
-            content = raw_data.decode('utf-8', errors='ignore')
-
-        if file_obj.filename.lower().endswith('.pdf'):
-            pdf_text = ""
-            with open(path, 'rb') as f:
-                reader = PyPDF2.PdfReader(f)
-                for page in reader.pages: pdf_text += page.extract_text() or ""
-            content = pdf_text
+        from django_backend.ai_service import extract_text_from_file, ai_summarize
+        ext = file_obj.file_extension
+        content = extract_text_from_file(path, ext)
 
         if len(content.strip()) < 50:
-            return JsonResponse({"error": "Content too short."}, status=400)
+            return JsonResponse({"error": "Content too short or not readable."}, status=400)
 
-        parser = PlaintextParser.from_string(content, Tokenizer("english"))
-        summarizer = LuhnSummarizer()
-        summary_sentences = summarizer(parser.document, 3) 
-        
-        final_summary = "".join([f"• {str(s).strip()}\n\n" for s in summary_sentences])
-        file_obj.ai_summary = final_summary
+        summary = ai_summarize(content, file_obj.filename)
+        file_obj.ai_summary = summary
         file_obj.save()
-        return JsonResponse({"summary": final_summary})
+        return JsonResponse({"summary": summary})
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
 
@@ -651,138 +637,33 @@ def resolve_anomaly_view(request, alert_id):
 
 @login_required(login_url='login')
 def auto_tag_file(request, file_id):
-    """Auto-generate tags and folder suggestions for a file."""
+    """AI-powered auto-tagging using Groq LLM."""
     file_obj = get_object_or_404(FileMetadata, id=file_id, owner=request.user)
     path = os.path.join(settings.MEDIA_ROOT, 'backups', request.user.username, file_obj.filename)
     
     if not os.path.exists(path):
         return JsonResponse({"error": "File not found locally."}, status=404)
     
-    # Read content for analysis
-    content = ''
-    ext = os.path.splitext(file_obj.filename)[1].lower()
-    
     try:
-        with open(path, 'rb') as f:
-            raw = f.read()
+        from django_backend.ai_service import extract_text_from_file, ai_auto_tag
+        ext = file_obj.file_extension
+        content = extract_text_from_file(path, ext)
+        result = ai_auto_tag(content, file_obj.filename)
         
-        # PDF extraction
-        if ext == '.pdf':
-            try:
-                import PyPDF2
-                reader = PyPDF2.PdfReader(path)
-                for page in reader.pages[:5]:  # First 5 pages
-                    content += page.extract_text() or ''
-            except Exception:
-                pass
+        tags = result.get('tags', [])
+        suggested = result.get('suggested_folder', '/Uncategorized')
         
-        # Text files
-        elif ext in ('.txt', '.md', '.py', '.js', '.html', '.css', '.json', '.csv', '.log'):
-            content = raw.decode('utf-8', errors='ignore')[:5000]
+        file_obj.ai_tags = ','.join(tags)
+        file_obj.suggested_folder = suggested
+        file_obj.save()
         
-        # DOCX
-        elif ext == '.docx':
-            try:
-                import zipfile, io
-                with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                    with z.open('word/document.xml') as doc_xml:
-                        from xml.etree import ElementTree
-                        tree = ElementTree.parse(doc_xml)
-                        for t in tree.getroot().iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t'):
-                            if t.text:
-                                content += t.text
-            except Exception:
-                pass
-    except Exception:
-        pass
-    
-    # Filename-based tags
-    tags = set()
-    fname_lower = file_obj.filename.lower()
-    
-    filename_keywords = {
-        'invoice': 'invoice', 'receipt': 'receipt', 'resume': 'resume', 'cv': 'resume',
-        'report': 'report', 'contract': 'contract', 'agreement': 'agreement',
-        'presentation': 'presentation', 'slides': 'presentation',
-        'budget': 'financial', 'finance': 'financial', 'tax': 'financial',
-        'photo': 'image', 'screenshot': 'image', 'image': 'image',
-        'video': 'video', 'movie': 'video',
-        'backup': 'backup', 'archive': 'archive',
-        'config': 'configuration', 'settings': 'configuration',
-        'readme': 'documentation', 'doc': 'documentation',
-        'test': 'testing', 'spec': 'specification',
-        'deploy': 'deployment', 'release': 'release',
-    }
-    for keyword, tag in filename_keywords.items():
-        if keyword in fname_lower:
-            tags.add(tag)
-    
-    # Content-based tags (keyword frequency)
-    if content:
-        content_lower = content.lower()
-        content_keywords = {
-            'invoice': 'invoice', 'billing': 'billing', 'payment': 'payment',
-            'contract': 'contract', 'agreement': 'legal', 'terms': 'legal',
-            'confidential': 'confidential', 'secret': 'confidential',
-            'urgent': 'urgent', 'deadline': 'deadline', 'asap': 'urgent',
-            'meeting': 'meeting', 'minutes': 'meeting',
-            'proposal': 'proposal', 'pitch': 'proposal',
-            'salary': 'hr', 'employee': 'hr', 'onboarding': 'hr',
-            'database': 'technical', 'server': 'technical', 'api': 'technical',
-            'algorithm': 'technical', 'debug': 'technical',
-            'marketing': 'marketing', 'campaign': 'marketing', 'brand': 'marketing',
-            'budget': 'financial', 'revenue': 'financial', 'profit': 'financial',
-        }
-        for keyword, tag in content_keywords.items():
-            if keyword in content_lower:
-                tags.add(tag)
-    
-    # Extension-based category
-    ext_categories = {
-        '.pdf': 'document', '.docx': 'document', '.doc': 'document',
-        '.xlsx': 'spreadsheet', '.csv': 'spreadsheet',
-        '.pptx': 'presentation', '.ppt': 'presentation',
-        '.py': 'code', '.js': 'code', '.html': 'code', '.css': 'code',
-        '.json': 'code', '.xml': 'code', '.java': 'code', '.go': 'code',
-        '.png': 'image', '.jpg': 'image', '.jpeg': 'image', '.gif': 'image',
-        '.mp4': 'video', '.mov': 'video', '.avi': 'video',
-        '.mp3': 'audio', '.wav': 'audio',
-        '.zip': 'archive', '.tar': 'archive', '.gz': 'archive',
-    }
-    if ext in ext_categories:
-        tags.add(ext_categories[ext])
-    
-    # Save tags
-    file_obj.ai_tags = ','.join(sorted(tags))
-    
-    # AI Folder suggestion
-    folder_map = {
-        'invoice': '/Finance/Invoices', 'receipt': '/Finance/Receipts',
-        'financial': '/Finance', 'billing': '/Finance', 'payment': '/Finance',
-        'resume': '/HR/Resumes', 'hr': '/HR',
-        'contract': '/Legal/Contracts', 'legal': '/Legal',
-        'image': '/Media/Images', 'video': '/Media/Videos', 'audio': '/Media/Audio',
-        'code': '/Development', 'technical': '/Development',
-        'document': '/Documents', 'presentation': '/Documents/Presentations',
-        'spreadsheet': '/Documents/Spreadsheets',
-        'archive': '/Archive', 'backup': '/Archive/Backups',
-        'meeting': '/Meetings', 'proposal': '/Proposals',
-        'marketing': '/Marketing', 'confidential': '/Confidential',
-        'configuration': '/Config', 'documentation': '/Docs',
-    }
-    suggested = '/Uncategorized'
-    for tag in tags:
-        if tag in folder_map:
-            suggested = folder_map[tag]
-            break
-    file_obj.suggested_folder = suggested
-    file_obj.save()
-    
-    return JsonResponse({
-        'tags': sorted(tags),
-        'suggested_folder': suggested,
-        'content_length': len(content),
-    })
+        return JsonResponse({
+            'tags': tags,
+            'suggested_folder': suggested,
+            'content_length': len(content),
+        })
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
 
 
 # =========================================================
@@ -940,68 +821,42 @@ def create_rbac_policy(request):
 
 @login_required(login_url='login')
 def smart_organize_view(request):
-    """AI-powered file organization suggestions."""
+    """AI-powered file organization using Groq LLM."""
     user_files = FileMetadata.objects.filter(owner=request.user)
     
-    suggestions = []
+    # Group by suggested folder
     folder_groups = {}
-    
     for f in user_files:
-        # Auto-tag if not done
-        if not f.ai_tags:
-            # Quick filename-based tagging
-            tags = set()
-            fname = f.filename.lower()
-            quick_tags = {
-                'invoice': 'invoice', 'resume': 'resume', 'report': 'report',
-                'contract': 'contract', 'photo': 'image', 'screenshot': 'image',
-                'video': 'video', 'backup': 'backup', 'config': 'config',
-            }
-            for kw, tag in quick_tags.items():
-                if kw in fname:
-                    tags.add(tag)
-            
-            ext = f.file_extension
-            ext_map = {'.pdf': 'document', '.docx': 'document', '.xlsx': 'spreadsheet',
-                       '.png': 'image', '.jpg': 'image', '.mp4': 'video', '.py': 'code'}
-            if ext in ext_map:
-                tags.add(ext_map[ext])
-            
-            f.ai_tags = ','.join(tags) if tags else 'uncategorized'
-            
-            # Suggest folder
-            folder_suggestions = {
-                'invoice': '/Finance/Invoices', 'resume': '/HR/Resumes',
-                'report': '/Reports', 'contract': '/Legal/Contracts',
-                'image': '/Media/Images', 'video': '/Media/Videos',
-                'code': '/Development', 'document': '/Documents',
-                'spreadsheet': '/Documents/Spreadsheets',
-                'backup': '/Archive/Backups', 'config': '/Config',
-            }
-            for tag in tags:
-                if tag in folder_suggestions:
-                    f.suggested_folder = folder_suggestions[tag]
-                    break
-            if not f.suggested_folder:
-                f.suggested_folder = '/Uncategorized'
-            
-            f.save()
-        
-        # Group by suggested folder
         folder = f.suggested_folder or '/Uncategorized'
         if folder not in folder_groups:
             folder_groups[folder] = []
         folder_groups[folder].append(f.filename)
     
-    # Create suggestions
+    suggestions = []
     for folder, files in folder_groups.items():
-        if len(files) > 1:  # Only suggest if there are multiple files
+        if len(files) > 1:
             suggestions.append({
                 'folder': folder,
                 'files': files,
                 'count': len(files),
                 'action': 'move',
             })
+    
+    # Try AI-powered reorganization
+    try:
+        from django_backend.ai_service import ai_smart_organize
+        files_data = []
+        for f in user_files[:20]:
+            files_data.append({
+                'name': f.filename,
+                'size': f'{f.size_bytes} bytes',
+                'ext': f.file_extension or 'unknown',
+            })
+        ai_suggestions = ai_smart_organize(files_data)
+        if ai_suggestions:
+            suggestions = ai_suggestions
+    except Exception:
+        pass
     
     return JsonResponse({
         'suggestions': suggestions,
@@ -1238,3 +1093,64 @@ def storage_analytics_api(request):
         'starred_count': user_files.filter(is_starred=True).count(),
         'expiring_soon': user_files.filter(expires_at__isnull=False, expires_at__lte=now + timedelta(days=7)).count(),
     })
+
+
+# =========================================================
+# AI NL SEARCH & CONTENT Q&A
+# =========================================================
+
+@login_required(login_url='login')
+def ai_nl_search_view(request):
+    """AI-powered natural language search."""
+    query = request.GET.get('q', '').strip()
+    if not query:
+        return JsonResponse({'error': 'Provide a search query (?q=...).'}, status=400)
+    
+    try:
+        from django_backend.ai_service import ai_nl_search
+        user_files = FileMetadata.objects.filter(owner=request.user)
+        files_context = '\n'.join([
+            f'ID:{f.id} | {f.filename} | {f.size_bytes} bytes | tags:{f.ai_tags or "none"} | folder:{f.suggested_folder or "none"}'
+            for f in user_files[:30]
+        ])
+        matched_ids = ai_nl_search(query, files_context)
+        
+        if matched_ids:
+            matched_files = FileMetadata.objects.filter(id__in=matched_ids, owner=request.user)
+            results = [{'id': f.id, 'filename': f.filename, 'size': f.size_bytes, 'tags': f.ai_tags, 'folder': f.suggested_folder} for f in matched_files]
+        else:
+            results = []
+        
+        return JsonResponse({'query': query, 'results': results, 'count': len(results)})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+
+@login_required(login_url='login')
+def ai_content_qa_view(request):
+    """AI-powered content Q&A for a specific file."""
+    file_id = request.GET.get('file_id')
+    question = request.GET.get('q', '').strip()
+    
+    if not file_id or not question:
+        return JsonResponse({'error': 'Provide file_id and q parameters.'}, status=400)
+    
+    try:
+        from django_backend.ai_service import extract_text_from_file, ai_content_qa
+        file_obj = get_object_or_404(FileMetadata, id=file_id, owner=request.user)
+        path = os.path.join(settings.MEDIA_ROOT, 'backups', request.user.username, file_obj.filename)
+        
+        if not os.path.exists(path):
+            return JsonResponse({'error': 'File not found locally.'}, status=404)
+        
+        ext = file_obj.file_extension
+        content = extract_text_from_file(path, ext)
+        answer = ai_content_qa(content, question, file_obj.filename)
+        
+        return JsonResponse({
+            'filename': file_obj.filename,
+            'question': question,
+            'answer': answer,
+        })
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)

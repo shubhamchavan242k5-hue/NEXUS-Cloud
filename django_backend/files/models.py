@@ -59,6 +59,10 @@ class FileMetadata(models.Model):
         return [t.strip() for t in self.tags.split(',') if t.strip()] if self.tags else []
 
     @property
+    def ai_tags_list(self):
+        return [t.strip() for t in self.ai_tags.split(',') if t.strip()] if self.ai_tags else []
+
+    @property
     def file_extension(self):
         return os.path.splitext(self.filename)[1].lower() if self.filename else ''
 

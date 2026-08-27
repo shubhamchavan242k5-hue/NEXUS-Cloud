@@ -1,88 +1,103 @@
 # NEXUS CLOUD - Deployment Guide
 
-## Free Hosting for 1000 Users
+## Deploy to Render.com (100% Free)
 
-### Option 1: Render.com (Recommended - 100% Free)
+### Step 1: Push to GitHub
+```bash
+cd distributed_fs
+git init
+git add .
+git commit -m "Initial deploy"
+git remote add origin https://github.com/YOUR_USERNAME/nexus-cloud.git
+git push -u origin main
+```
 
-**Steps:**
-1. Push your code to GitHub
-2. Go to https://render.com and sign up (free)
-3. Click "New +" > "Web Service"
-4. Connect your GitHub repo
-5. Set these environment variables:
-   - DJANGO_SETTINGS_MODULE = django_backend.settings_production
-   - DJANGO_SECRET_KEY = (click Generate)
-   - ALLOWED_HOSTS = .onrender.com
-   - USER_STORAGE_LIMIT_MB = 100
-6. Click "Deploy"
+### Step 2: Create Render Account
+1. Go to https://render.com
+2. Sign up with GitHub (free)
+3. Click **New +** > **Web Service**
 
-**Your app will be live at:** https://your-app-name.onrender.com
+### Step 3: Connect Repository
+1. Connect your GitHub repo
+2. Set these values:
+   - **Name:** nexus-cloud
+   - **Runtime:** Python
+   - **Build Command:** `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+   - **Start Command:** `gunicorn django_backend.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120`
 
-**Free Tier Limits:**
-- 750 hours/month (enough for 1000 users)
-- 512 MB RAM
-- Spins down after 15 min inactivity (auto-wakes on request)
+### Step 4: Environment Variables
+Click **Advanced** > **Add Environment Variable** for each:
 
----
+| Key | Value |
+|-----|-------|
+| DJANGO_SETTINGS_MODULE | django_backend.settings_production |
+| DJANGO_SECRET_KEY | (click Generate button) |
+| ALLOWED_HOSTS | .onrender.com |
+| CSRF_TRUSTED_ORIGINS | https://nexus-cloud.onrender.com |
+| USER_STORAGE_LIMIT_MB | 100 |
+| GROQ_API_KEY | your-groq-api-key-here |
 
-### Option 2: Docker (Self-Host on Any VPS)
+### Step 5: Deploy
+Click **Deploy** - your app will be live at:
+**https://nexus-cloud.onrender.com**
 
-**Steps:**
-1. Install Docker on your server
-2. Build the image:
-   docker build -t nexus-cloud .
-3. Run the container:
-   docker run -d -p 8000:8000 --name nexus nexus-cloud
+### Step 6: Create Admin User
+After deployment, go to:
+**https://nexus-cloud.onrender.com/register/**
 
-**Your app will be live at:** http://your-server-ip:8000
-
----
-
-### Option 3: Railway ( Free Credit/Month)
-
-1. Go to https://railway.app
-2. Connect GitHub repo
-3. Set same environment variables as Render
-4. Deploy
-
----
-
-## After Deployment
-
-1. Create admin user:
-   docker exec -it nexus python manage.py createsuperuser
-   (or use the register page on the web)
-
-2. Default login:
-   - Username: admin
-   - Password: admin123
-
-3. Upload files and share with anyone!
+Create an account and start using!
 
 ---
 
-## Scaling to 1000 Users
+## How It Works for 1000+ Users
 
-The app is designed for 1000+ concurrent users:
-- SQLite handles 1000+ users easily for read-heavy workloads
-- Gunicorn with 4 workers handles concurrent requests
-- WhiteNoise serves static files efficiently
-- File deduplication saves storage space
-- View-only share links prevent abuse
-
-**To scale further:**
-- Upgrade to Render paid plan (/month) for more RAM
-- Switch to PostgreSQL for better write performance
-- Add Redis for caching
-- Use CDN for static files
+| Component | How It Handles Load |
+|-----------|-------------------|
+| **Django** | Serves pages as templates, no heavy JS bundles |
+| **Gunicorn** | 2 workers + 2 threads = handles 100+ concurrent requests |
+| **SQLite** | Handles 1000+ users for read-heavy workloads |
+| **Groq AI** | Cloud-based AI, scales with API (free 14,400 requests/day) |
+| **WhiteNoise** | Serves static files efficiently, no Nginx needed |
+| **PWA** | Users can "Add to Home Screen" for app-like experience |
 
 ---
 
-## Environment Variables
+## Free Tier Limits (Render)
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| DJANGO_SECRET_KEY | (required) | Secret key for security |
-| DJANGO_SETTINGS_MODULE | settings_production | Use production settings |
-| ALLOWED_HOSTS | * | Comma-separated allowed hosts |
-| USER_STORAGE_LIMIT_MB | 100 | Storage limit per user in MB |
+- **750 hours/month** = enough for 1000+ users
+- **512 MB RAM** = sufficient for this app
+- **Spins down after 15 min** = auto-wakes on first request (takes ~30s)
+- **Custom domain** = free on all plans
+
+---
+
+## Alternative: Docker Deployment
+
+```bash
+# Build
+docker build -t nexus-cloud .
+
+# Run
+docker run -d -p 8000:8000 --name nexus \
+  -e DJANGO_SECRET_KEY=your-secret-key \
+  -e DJANGO_SETTINGS_MODULE=django_backend.settings_production \
+  -e ALLOWED_HOSTS=* \
+  -e GROQ_API_KEY=your-groq-key \
+  nexus-cloud
+
+# Create admin
+docker exec -it nexus python manage.py createsuperuser
+```
+
+---
+
+## Environment Variables Reference
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| DJANGO_SECRET_KEY | Yes | - | Django secret key |
+| DJANGO_SETTINGS_MODULE | Yes | settings | Use settings_production |
+| ALLOWED_HOSTS | Yes | * | Comma-separated hosts |
+| GROQ_API_KEY | Yes | - | Groq AI API key |
+| USER_STORAGE_LIMIT_MB | No | 100 | Storage limit per user |
+| CSRF_TRUSTED_ORIGINS | No | - | Comma-separated origins |

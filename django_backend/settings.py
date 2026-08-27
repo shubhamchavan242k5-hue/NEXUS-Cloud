@@ -82,3 +82,8 @@ STORAGE_NODES = [
 
 # Isse browser ko permission milegi ki wo PDF ko iframe mein dikha sake
 X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+# GROQ AI (Free Tier - 14,400 requests/day)
+import os
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
+GROQ_MODEL = 'llama-3.1-8b-instant'

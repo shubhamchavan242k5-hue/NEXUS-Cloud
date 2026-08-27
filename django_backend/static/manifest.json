@@ -1,0 +1,23 @@
+{
+  "name": "NEXUS CLOUD | Distributed Intelligence Platform",
+  "short_name": "NEXUS CLOUD",
+  "description": "Enterprise-grade distributed file storage with AI-powered organization, end-to-end encryption, and real-time analytics.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
+  "orientation": "any",
+  "categories": ["productivity", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230a0e17' width='100' height='100' rx='20'/><text x='50' y='70' text-anchor='middle' font-size='60' fill='%2360a5fa'>N</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
