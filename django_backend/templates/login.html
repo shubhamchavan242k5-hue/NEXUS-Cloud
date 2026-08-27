@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DISTFS | Secure Access</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #111827 0%, #000 100%);
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            text-align: center;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--accent-cyan);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: white;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+        }
+        .glitch {
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container glass-card">
+        <div class="glitch">DISTFS</div>
+        <p style="color: var(--text-dim); margin-bottom: 30px; font-size: 14px;">Enter credentials to access network</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" name="username" required placeholder="User ID...">
+            </div>
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-cyber" style="width: 100%; margin-top: 10px;">
+                Initialize Session
+            </button>
+        </form>
+        
+        <div style="margin-top: 25px; font-size: 13px; color: var(--text-dim)">
+            <span style="opacity: 0.5">Encrypted Tunnel:</span> <span style="color: var(--success)">AES-256-GCM</span>
+        </div>
+    </div>
+</body>
+</html>

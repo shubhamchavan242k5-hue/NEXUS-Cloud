@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS CLOUD | Secure Viewer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { 
+            height: 100%; width: 100%; 
+            background: #0a0e17; color: #e2e8f0; 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden;
+            user-select: none; -webkit-user-select: none;
+        }
+
+        /* Top navbar */
+        .navbar { 
+            height: 52px; 
+            background: rgba(10,14,23,0.95); 
+            backdrop-filter: blur(20px);
+            color: white; 
+            display: flex; align-items: center; 
+            padding: 0 24px; 
+            border-bottom: 1px solid rgba(255,255,255,0.06); 
+            font-size: 13px; 
+            position: fixed; top: 0; left: 0; right: 0;
+            z-index: 100;
+        }
+        .navbar .brand { 
+            font-weight: 800; font-size: 16px; 
+            display: flex; align-items: center; gap: 8px;
+        }
+        .navbar .brand b { color: #60a5fa; font-size: 12px; letter-spacing: 2px; }
+        .navbar .file-name { 
+            margin-left: 20px; 
+            padding-left: 20px; 
+            border-left: 1px solid rgba(255,255,255,0.08);
+            color: #f1f5f9; font-weight: 600;
+            max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .navbar .meta { 
+            margin-left: auto; 
+            display: flex; align-items: center; gap: 16px;
+        }
+        .navbar .meta span { color: #64748b; font-size: 11px; }
+        .navbar .meta .badge { 
+            background: rgba(248,113,113,0.12); color: #f87171; 
+            padding: 3px 10px; border-radius: 20px; 
+            font-size: 10px; font-weight: 700; 
+            text-transform: uppercase; letter-spacing: .5px;
+        }
+        .navbar .meta .timer {
+            background: rgba(251,191,36,0.12); color: #fbbf24;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 10px; font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* PDF Viewer fills remaining viewport */
+        .viewer-frame {
+            position: fixed;
+            top: 52px; left: 0; right: 0; bottom: 0;
+            width: 100%; height: calc(100vh - 52px);
+            border: none;
+        }
+
+        /* Non-PDF file view */
+        .file-view {
+            position: fixed;
+            top: 52px; left: 0; right: 0; bottom: 0;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            padding: 40px;
+        }
+        .file-card {
+            background: rgba(30,41,59,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            max-width: 480px; width: 100%;
+        }
+        .file-icon {
+            width: 80px; height: 80px;
+            background: rgba(248,113,113,0.08);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px; margin: 0 auto 20px;
+        }
+        .file-card h2 { font-size: 20px; color: #f1f5f9; margin-bottom: 8px; word-break: break-all; }
+        .file-card .size { color: #64748b; font-size: 13px; margin-bottom: 16px; }
+        .file-card .notice {
+            background: rgba(248,113,113,0.08);
+            border: 1px solid rgba(248,113,113,0.2);
+            border-radius: 8px; padding: 10px;
+            font-size: 12px; color: #fca5a5;
+        }
+
+        /* Password gate */
+        .password-gate {
+            position: fixed;
+            top: 52px; left: 0; right: 0; bottom: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 30%, rgba(96,165,250,0.05), transparent 60%);
+        }
+        .gate-card {
+            background: rgba(30,41,59,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px; padding: 40px; width: 420px; text-align: center;
+        }
+        .gate-card .lock-icon {
+            width: 64px; height: 64px;
+            background: rgba(96,165,250,0.1);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin: 0 auto 16px;
+        }
+        .gate-card h2 { font-size: 18px; margin-bottom: 8px; color: #f1f5f9; }
+        .gate-card p { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+        .gate-card input {
+            width: 100%; padding: 12px 16px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03); color: #e2e8f0;
+            font-size: 14px; margin-bottom: 16px; font-family: 'Inter', sans-serif;
+        }
+        .gate-card input:focus { border-color: #60a5fa; outline: none; box-shadow: 0 0 0 3px rgba(96,165,250,0.1); }
+        .gate-card input::placeholder { color: #475569; }
+        .gate-card button {
+            width: 100%; padding: 12px; border-radius: 10px; border: none;
+            background: #60a5fa; color: #0a0e17;
+            font-weight: 800; font-size: 13px; cursor: pointer;
+            font-family: 'Inter', sans-serif; transition: .2s;
+        }
+        .gate-card button:hover { background: #93c5fd; }
+        .error-msg { color: #f87171; font-size: 12px; margin-top: 12px; }
+
+        /* Overlay warning */
+        .copy-warning {
+            display: none; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(248,113,113,0.95); color: #fff;
+            padding: 16px 32px; border-radius: 12px;
+            font-weight: 700; font-size: 14px; z-index: 9999;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="copy-warning" id="copyWarn">&#128683; Content is protected. Copying is not allowed.</div>
+
+    {% if requires_password and not access_granted %}
+    <div class="navbar">
+        <div class="brand"><b>NEXUS</b> CLOUD</div>
+        <div class="file-name">{{ file.filename }}</div>
+        <div class="meta"><span class="badge">&#128274; Protected</span></div>
+    </div>
+    <div class="password-gate">
+        <div class="gate-card">
+            <div class="lock-icon">&#128274;</div>
+            <h2>Enter Access Code</h2>
+            <p>This shared link is protected with a password.</p>
+            <form method="POST" action="/view/s/{{ code }}/">
+                {% csrf_token %}
+                <input type="password" name="password" placeholder="Enter password..." required autofocus>
+                <button type="submit">Authenticate</button>
+            </form>
+            {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="navbar">
+        <div class="brand"><b>NEXUS</b> CLOUD</div>
+        <div class="file-name">{{ file.filename }}</div>
+        <div class="meta">
+            <span>{{ file.size_bytes|filesizeformat }}</span>
+            <span class="timer" id="countdown"></span>
+            <span class="badge">&#128065; View Only</span>
+        </div>
+    </div>
+
+    {% if ".pdf" in file.filename|lower %}
+    <iframe src="/pdf-stream/{{ code }}/#toolbar=0&disablePrint=true" class="viewer-frame" type="application/pdf"></iframe>
+    {% else %}
+    <div class="file-view">
+        <div class="file-card">
+            <div class="file-icon">&#128196;</div>
+            <h2>{{ file.filename }}</h2>
+            <p class="size">{{ file.size_bytes|filesizeformat }}</p>
+            <div class="notice">&#128274; This file is view-only. Downloading is not permitted.</div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <script>
+    // Disable right-click
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+
+    // Disable keyboard shortcuts (Ctrl+C, Ctrl+S, Ctrl+P, Ctrl+U, F12, Print Screen)
+    document.addEventListener('keydown', function(e) {
+        // Block Ctrl/Cmd combinations
+        if (e.ctrlKey || e.metaKey) {
+            if (['c','s','p','u','a','j','i','x'].indexOf(e.key.toLowerCase()) !== -1) {
+                e.preventDefault(); showWarn(); return false;
+            }
+        }
+        // Block F12, Print Screen, Delete, Backspace
+        if ([123, 44, 46, 8].indexOf(e.keyCode) !== -1 && !e.target.closest('input')) {
+            e.preventDefault(); showWarn(); return false;
+        }
+        // Block Ctrl+P (print)
+        if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+            e.preventDefault(); return false;
+        }
+    });
+
+    // Disable text selection via mouse
+    document.addEventListener('selectstart', function(e) {
+        if (!e.target.closest('input')) { e.preventDefault(); return false; }
+    });
+
+    // Disable drag
+    document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; });
+
+    // Show warning popup
+    function showWarn() {
+        var w = document.getElementById('copyWarn');
+        w.style.display = 'block';
+        setTimeout(function() { w.style.display = 'none'; }, 2000);
+    }
+
+    // Countdown timer
+    {% if not requires_password or access_granted %}
+    var expiresAt = new Date("{{ link.expires_at|date:'c' }}");
+    function updateTimer() {
+        var now = new Date();
+        var diff = Math.max(0, Math.floor((expiresAt - now) / 1000));
+        var h = Math.floor(diff / 3600);
+        var m = Math.floor((diff % 3600) / 60);
+        var s = diff % 60;
+        var el = document.getElementById('countdown');
+        if (el) {
+            if (diff <= 0) {
+                el.textContent = 'EXPIRED';
+                el.style.color = '#f87171';
+                el.style.background = 'rgba(248,113,113,0.15)';
+            } else {
+                el.textContent = (h > 0 ? h + 'h ' : '') + (m > 0 ? m + 'm ' : '') + s + 's left';
+            }
+        }
+        if (diff > 0) setTimeout(updateTimer, 1000);
+    }
+    updateTimer();
+    {% endif %}
+
+    // Disable print
+    window.onbeforeprint = function() { return false; };
+    </script>
+</body>
+</html>

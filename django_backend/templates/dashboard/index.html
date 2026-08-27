@@ -1,0 +1,558 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DISTFS Dashboard</title>
+
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+
+:root{
+    --bg:#0b0f17;
+    --card:#151b28;
+    --border:#283046;
+    --accent:#00ff9c;
+    --text:#e2e8f0;
+    --muted:#7c8aa5;
+    --danger:#ff5c5c;
+    --font:'Consolas', monospace;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font);
+    overflow-x:hidden;
+}
+
+/* ===== HEADER ===== */
+
+header{
+    width:100%;
+    background:#111827;
+    border-bottom:1px solid var(--border);
+    padding:20px 40px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+.logo h1{
+    color:var(--accent);
+    letter-spacing:3px;
+    font-size:28px;
+}
+
+.logo span{
+    color:var(--muted);
+    font-size:13px;
+}
+
+/* ===== STATS ===== */
+
+.stats{
+    padding:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:22px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:25px;
+
+    transition:.3s;
+    position:relative;
+    overflow:hidden;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 0 25px rgba(0,255,156,.15);
+}
+
+.card::before{
+    content:'';
+    position:absolute;
+    width:100%;
+    height:4px;
+    top:0;
+    left:0;
+    background:var(--accent);
+}
+
+.big{
+    font-size:42px;
+    color:var(--accent);
+    margin-bottom:10px;
+}
+
+.label{
+    color:var(--muted);
+    font-size:12px;
+    letter-spacing:1px;
+}
+
+/* ===== PANELS ===== */
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+    padding:0 30px 30px;
+}
+
+.panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+}
+
+.full{
+    grid-column:1/-1;
+}
+
+.panel-title{
+    padding:18px 22px;
+    border-bottom:1px solid var(--border);
+    color:var(--accent);
+    font-size:14px;
+    letter-spacing:2px;
+}
+
+/* ===== TABLE ===== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    text-align:left;
+    padding:14px;
+    color:var(--muted);
+    font-size:12px;
+    border-bottom:1px solid var(--border);
+}
+
+td{
+    padding:14px;
+    border-bottom:1px solid #202738;
+    font-size:13px;
+}
+
+tr:hover{
+    background:#1b2233;
+}
+
+.badge{
+    padding:4px 10px;
+    border-radius:5px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.online{
+    background:#053321;
+    color:#00ff9c;
+}
+
+.offline{
+    background:#3b1111;
+    color:#ff5c5c;
+}
+
+/* ===== FOOTER ===== */
+
+footer{
+    padding:20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* ===== SCROLLBAR ===== */
+
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#1f2937;
+    border-radius:10px;
+}
+
+/* ===== MOBILE ===== */
+
+@media(max-width:950px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:10px;
+    }
+
+    .logo h1{
+        font-size:22px;
+    }
+}
+
+.fade{
+    animation:fade .5s ease;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        <h1>DISTFS</h1>
+        <span>Distributed File System Control Panel</span>
+    </div>
+
+    <div style="color:var(--muted)">
+        Auto Refresh: 5s
+    </div>
+
+</header>
+
+<!-- ===== STATS ===== -->
+
+<div class="stats fade">
+
+    <div class="card">
+        <div class="big counter">{{ total_files }}</div>
+        <div class="label">TOTAL FILES</div>
+    </div>
+
+    <div class="card">
+        <div class="big counter">{{ total_users }}</div>
+        <div class="label">REGISTERED USERS</div>
+    </div>
+
+    <div class="card">
+        <div class="big counter">{{ online_nodes }}/{{ nodes|length }}</div>
+        <div class="label">NODES ONLINE</div>
+    </div>
+
+    <div class="card">
+        <div class="big counter">{{ total_size_kb }}</div>
+        <div class="label">TOTAL DATA (KB)</div>
+    </div>
+
+</div>
+
+<!-- ===== GRID ===== -->
+
+<div class="grid fade">
+
+    <!-- STORAGE NODES -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+            ▸ STORAGE NODES
+        </div>
+
+        <table>
+
+            <tr>
+                <th>ID</th>
+                <th>HOST</th>
+                <th>STATUS</th>
+                <th>FILES</th>
+                <th>LAST SEEN</th>
+            </tr>
+
+            {% for node in nodes %}
+
+            <tr>
+                <td>{{ node.node_id }}</td>
+
+                <td>
+                    {{ node.host }}:{{ node.port }}
+                </td>
+
+                <td>
+                    <span class="badge {{ node.status }}">
+                        {{ node.status|upper }}
+                    </span>
+                </td>
+
+                <td>{{ node.file_count }}</td>
+
+                <td>
+                    {% if node.last_seen %}
+                        {{ node.last_seen|date:"H:i:s" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">
+                    No nodes online.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- USERS -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+            ▸ REGISTERED USERS
+        </div>
+
+        <table>
+
+            <tr>
+                <th>USERNAME</th>
+                <th>EMAIL</th>
+                <th>JOINED</th>
+                <th>FILES</th>
+            </tr>
+
+            {% for user in users %}
+
+            <tr>
+                <td>
+                    {{ user.username }}
+                    {% if user.is_staff %}
+                        ★
+                    {% endif %}
+                </td>
+
+                <td>{{ user.email }}</td>
+
+                <td>
+                    {{ user.date_joined|date:"Y-m-d" }}
+                </td>
+
+                <td>
+                    {{ user.files.count }}
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- FILES -->
+
+    <div class="panel full">
+
+        <div class="panel-title">
+            ▸ FILE REGISTRY
+        </div>
+
+        <table>
+
+            <tr>
+                <th>FILENAME</th>
+                <th>OWNER</th>
+                <th>NODE</th>
+                <th>SIZE</th>
+                <th>VERSION</th>
+                <th>ENCRYPTED</th>
+                <th>UPDATED</th>
+            </tr>
+
+            {% for f in files %}
+
+            <tr>
+
+                <td>{{ f.filename }}</td>
+
+                <td>{{ f.owner.username }}</td>
+
+                <td>{{ f.primary_node }}</td>
+
+                <td>{{ f.size_bytes }} B</td>
+
+                <td>v{{ f.version }}</td>
+
+                <td>
+                    {% if f.is_encrypted %}
+                        🔒
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {{ f.updated_at|date:"Y-m-d H:i" }}
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7">
+                    No files uploaded.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+    <!-- DOWNLOAD HISTORY -->
+
+    <div class="panel full">
+
+        <div class="panel-title">
+            ▸ DOWNLOAD HISTORY
+        </div>
+
+        <table>
+
+            <tr>
+                <th>TIME</th>
+                <th>USER</th>
+                <th>FILENAME</th>
+                <th>NODE</th>
+            </tr>
+
+            {% for dl in downloads %}
+
+            <tr>
+
+                <td>
+                    {{ dl.downloaded_at|date:"Y-m-d H:i:s" }}
+                </td>
+
+                <td>
+                    {{ dl.user.username }}
+                </td>
+
+                <td>
+                    {{ dl.filename }}
+                </td>
+
+                <td>
+                    {{ dl.node_used }}
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="4">
+                    No downloads yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+<footer>
+    DISTFS © 2026 | Distributed File Storage System
+</footer>
+
+<!-- ===== AUTO REFRESH ===== -->
+
+<script>
+
+setTimeout(() => {
+    location.reload();
+}, 5000);
+
+/* COUNTER ANIMATION */
+
+const counters = document.querySelectorAll('.counter');
+
+counters.forEach(counter => {
+
+    const target = parseInt(counter.innerText) || 0;
+
+    let count = 0;
+
+    const updateCounter = () => {
+
+        const increment = Math.ceil(target / 30);
+
+        if(count < target){
+            count += increment;
+
+            if(count > target){
+                count = target;
+            }
+
+            counter.innerText = count;
+
+            setTimeout(updateCounter, 40);
+        }
+    };
+
+    updateCounter();
+
+});
+
+</script>
+
+</body>
+</html>
+

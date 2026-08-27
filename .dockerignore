@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.git
+.gitignore
+*.md
+*.log
+.media/
+.staticfiles/
+.idea/
+.vscode/
+db.sqlite3
+_freebuff/

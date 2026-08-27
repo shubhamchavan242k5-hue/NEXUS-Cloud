@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS CLOUD | Distributed Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0;outline:none}
+body{background:#0a0e17;color:#e2e8f0;font-family:'Inter',sans-serif;font-size:13px;line-height:1.5}
+header{height:56px;background:rgba(10,14,23,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:100}
+.logo{font-weight:800;font-size:20px;color:#fff}.logo b{color:#60a5fa;font-size:15px;margin-left:4px;letter-spacing:2px}
+.nav-r{display:flex;align-items:center;gap:20px}
+.usr{text-align:right;padding-right:16px;border-right:1px solid rgba(255,255,255,0.08)}.usr strong{font-size:13px;color:#f1f5f9;display:block}.usr small{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:1px}
+.btn-up{background:#60a5fa;color:#0a0e17;padding:8px 22px;border-radius:8px;text-decoration:none;font-weight:700;font-size:12px;transition:.2s;border:none}.btn-up:hover{background:#93c5fd;transform:translateY(-1px)}
+.lout{color:#64748b;text-decoration:none;font-size:18px}.lout:hover{color:#f87171}
+.w{max-width:1400px;margin:20px auto;padding:0 32px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:rgba(30,41,59,0.6);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:18px 20px;backdrop-filter:blur(10px)}
+.sc-l{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.sc-v{font-size:28px;font-weight:800;color:#f1f5f9;font-family:'JetBrains Mono',monospace}
+.bar{background:rgba(255,255,255,0.06);height:5px;border-radius:3px;margin-top:10px;overflow:hidden}.bf{height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:3px}
+.sc-s{font-size:11px;color:#64748b;margin-top:8px}.sc-s.g{color:#34d399;font-weight:600}
+.mg{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.mg>div:first-child{min-width:0;overflow:hidden}
+.card{background:rgba(30,41,59,0.5);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:20px;margin-bottom:16px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:16px;color:#f1f5f9}
+.card h3 span{font-weight:400;font-size:12px;color:#64748b;margin-left:6px}
+.sr{display:flex;gap:10px;margin-bottom:14px}.sr input{flex:1;padding:10px 14px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:13px;color:#e2e8f0;background:rgba(255,255,255,0.03)}.sr input:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,0.1)}.sr input::placeholder{color:#475569}
+#searchResults{display:none;margin-bottom:10px;padding:10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.06)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;font-weight:700;color:#475569;padding:8px 10px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,0.06);background:transparent}
+td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;color:#e2e8f0}
+td:first-child{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.fi{width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.fi.pdf{background:rgba(248,113,113,0.15);color:#f87171}.fi.doc{background:rgba(96,165,250,0.15);color:#60a5fa}.fi.xls{background:rgba(52,211,153,0.15);color:#34d399}.fi.img{background:rgba(167,139,250,0.15);color:#a78bfa}.fi.vid{background:rgba(251,191,36,0.15);color:#fbbf24}.fi.default{background:rgba(255,255,255,0.06);color:#64748b}
+.acts{display:flex;gap:3px;flex-wrap:nowrap;white-space:nowrap}
+.ab{padding:3px 6px;border-radius:5px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:#94a3b8;font-size:11px;font-weight:600;cursor:pointer;transition:.2s;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:2px;flex-shrink:0}.ab:hover{background:rgba(255,255,255,0.08);color:#e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.ab.v{border-color:rgba(96,165,250,0.3);color:#60a5fa}.ab.v:hover{background:rgba(96,165,250,0.1)}
+.ab.sh{border-color:rgba(52,211,153,0.3);color:#34d399}.ab.sh:hover{background:rgba(52,211,153,0.1)}
+.ab.ai{border-color:rgba(167,139,250,0.3);color:#a78bfa}.ab.ai:hover{background:rgba(167,139,250,0.1)}
+.ab.tg{border-color:rgba(251,191,36,0.3);color:#fbbf24}.ab.tg:hover{background:rgba(251,191,36,0.1)}
+.ab.sn{border-color:rgba(251,146,60,0.3);color:#fb923c}.ab.sn:hover{background:rgba(251,146,60,0.1)}
+.ab.vr{border-color:rgba(255,255,255,0.1);color:#94a3b8}.ab.vr:hover{background:rgba(255,255,255,0.06)}
+.ab.dl{border-color:rgba(56,189,248,0.3);color:#38bdf8}.ab.dl:hover{background:rgba(56,189,248,0.1)}
+.ab.del{border-color:rgba(248,113,113,0.3);color:#f87171}.ab.del:hover{background:rgba(248,113,113,0.1)}
+.bg{display:inline-block;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:800;text-transform:uppercase}
+.bg.on{background:rgba(52,211,153,0.15);color:#34d399}.bg.off{background:rgba(248,113,113,0.1);color:#f87171}
+.tg2{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;margin:1px}
+.tg2.u{background:rgba(167,139,250,0.15);color:#a78bfa}.tg2.a{background:rgba(52,211,153,0.15);color:#34d399}
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,0.08);color:#64748b;background:rgba(255,255,255,0.03);transition:.15s}
+.tab.on{background:#60a5fa;color:#0a0e17;border-color:#60a5fa}.tab:hover:not(.on){border-color:rgba(255,255,255,0.15);color:#e2e8f0}
+.pnl{display:none}.pnl.on{display:block}
+.nc{padding:12px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.06);margin-bottom:8px}
+.nc-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.nc-n{font-weight:700;font-size:12px;color:#e2e8f0}.nc-a{font-family:'JetBrains Mono',monospace;font-size:10px;color:#475569}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,0.08);transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#e2e8f0;background:rgba(255,255,255,0.05)}
+.btn:hover{background:rgba(255,255,255,0.1)}.bp{background:#60a5fa;color:#0a0e17;border-color:#60a5fa}.bp:hover{background:#93c5fd}
+.bd{background:rgba(248,113,113,0.15);color:#f87171;border-color:rgba(248,113,113,0.3)}.bd:hover{background:rgba(248,113,113,0.25)}
+.bf2{width:100%}
+.fg{margin-bottom:12px}.fl{font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
+.fi2{width:100%;padding:8px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:13px;color:#e2e8f0;background:rgba(255,255,255,0.03)}.fi2:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,0.1)}.fi2::placeholder{color:#475569}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center}
+.mb{width:540px;max-height:85vh;background:#1e293b;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,0.5);overflow-y:auto;cursor:default}.mb.w{width:840px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mh h3{margin:0;font-size:16px;color:#f1f5f9}
+.mc{background:none;border:none;color:#475569;cursor:pointer;font-size:18px;padding:2px 6px;border-radius:4px;flex-shrink:0;line-height:1}.mc:hover{color:#e2e8f0;background:rgba(255,255,255,0.06)}
+.vi{display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;margin-bottom:6px;background:rgba(255,255,255,0.02)}.vi:hover{border-color:rgba(96,165,250,0.3);background:rgba(96,165,250,0.05)}
+.scr{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;margin:0 auto 8px;border:3px solid}
+.scr.ok{color:#34d399;border-color:#34d399;background:rgba(52,211,153,0.1)}.scr.w{color:#fbbf24;border-color:#fbbf24;background:rgba(251,191,36,0.1)}.scr.b{color:#f87171;border-color:#f87171;background:rgba(248,113,113,0.1)}
+.hg{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin-top:8px}
+.hc{aspect-ratio:1;border-radius:3px;border:1px solid rgba(255,255,255,0.04);transition:.15s;cursor:pointer}.hc:hover{transform:scale(1.5);z-index:1}
+.drb{font-size:40px;font-weight:800;font-family:'JetBrains Mono',monospace;text-align:center;padding:12px}
+.ai2{padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:11px;display:flex;justify-content:space-between}.ai2:last-child{border-bottom:none}
+.pv{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:14px;margin-top:10px;min-height:200px;max-height:55vh;overflow:auto}
+.pv img{max-width:100%;border-radius:6px}.pv pre{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);color:#e2e8f0}
+.pv iframe{width:100%;height:440px;border:1px solid rgba(255,255,255,0.06);border-radius:6px}
+select.fi2{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo"><b>NEXUS</b> CLOUD</div>
+<div class="nav-r">
+<div class="usr"><strong>{{ username }}</strong><small>Cloud Administrator</small></div>
+<a href="/api/v1/files/upload/" class="btn-up">+ Upload</a>
+<a href="/logout/" class="lout" title="Logout">&#9211;</a>
+</div>
+</header>
+<div class="w">
+<div class="stats">
+<div class="sc"><div class="sc-l">System Load</div><div class="sc-v">{{ usage_percent }}%</div><div class="bar"><div class="bf" style="width:{{ usage_percent }}%"></div></div></div>
+<div class="sc"><div class="sc-l">Cluster Status</div><div class="sc-v">{{ online_nodes }}<span style="font-size:14px;color:#475569;font-weight:400"> / 3</span></div><div class="sc-s g">&#9679; {{ online_nodes }} Node{{ online_nodes|pluralize }} Online</div></div>
+<div class="sc"><div class="sc-l">Data Objects</div><div class="sc-v">{{ total_files }}</div><div class="sc-s">Replicated Buffers</div></div>
+<div class="sc"><div class="sc-l">Storage Usage</div><div class="sc-v">{{ total_mb }}MB</div><div class="sc-s">Limit: {{ limit_mb }} MB</div></div>
+</div>
+<div class="mg">
+<div>
+<div class="card">
+<h3>&#128451; Global Data Registry</h3>
+<div class="sr"><input type="text" id="fileSearch" placeholder="&#128269; Filter files by name..."><input type="text" id="contentSearch" placeholder="&#128270; Search inside file contents..."></div>
+<div id="searchResults"></div>
+<table><thead><tr><th>Object Name</th><th>Size</th><th>Node</th><th>Actions</th></tr></thead>
+<tbody id="fileTable">{% for file in files %}<tr>
+<td><div style="display:flex;align-items:center;gap:10px">
+<div class="fi {% if file.file_extension == '.pdf' %}pdf{% elif file.file_extension == '.docx' %}doc{% elif file.file_extension == '.xlsx' or file.file_extension == '.csv' %}xls{% elif file.file_extension == '.png' or file.file_extension == '.jpg' %}img{% elif file.file_extension == '.mp4' %}vid{% else %}default{% endif %}">
+{% if file.file_extension == '.pdf' %}PDF{% elif file.file_extension == '.docx' %}DOC{% elif file.file_extension == '.xlsx' or file.file_extension == '.csv' %}XLS{% elif file.file_extension == '.png' or file.file_extension == '.jpg' %}IMG{% elif file.file_extension == '.mp4' %}VID{% else %}FILE{% endif %}</div>
+<div><div style="font-weight:600;color:#f1f5f9;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ file.filename }}</div>
+<div style="font-size:10px;color:#64748b;margin-top:1px">v{{ file.version }} &middot; {{ file.access_count }} views{% if file.signature_hash %} &middot; &#128274; Signed{% endif %}</div>
+{% if file.tags %}<div style="margin-top:2px">{% for tag in file.tags_list %}<span class="tg2 u">{{ tag }}</span>{% endfor %}</div>{% endif %}
+{% if file.ai_tags %}<div style="margin-top:2px">{% for tag in file.ai_tags_list %}<span class="tg2 a">AI:{{ tag }}</span>{% endfor %}</div>{% endif %}
+{% if file.suggested_folder %}<div style="font-size:9px;color:#60a5fa;margin-top:1px">&#128193; {{ file.suggested_folder }}</div>{% endif %}</div></div></td>
+<td><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b">{{ file.size_bytes|filesizeformat }}</span></td>
+<td><span class="bg {% if file.primary_node != 'local_only' %}on{% else %}off{% endif %}">{{ file.primary_node|upper }}</span></td>
+<td><div class="acts">
+<button onclick="previewFile({{ file.id }})" class="ab v" title="Preview">&#128065;</button>
+<button onclick="shareFile('{{ file.id }}','{{ file.filename }}')" class="ab sh" title="Share">&#128279;</button>
+<button onclick="analyzeFile('{{ file.id }}')" class="ab ai" title="AI Summarize">&#10024;</button>
+<button onclick="autoTagFile({{ file.id }})" class="ab tg" title="Auto-Tag">&#127991;</button>
+<button onclick="signFile({{ file.id }})" class="ab sn" title="Digital Sign">&#128274;</button>
+<button onclick="showVersions('{{ file.filename }}')" class="ab vr" title="Versions">&#128193;</button>
+<a href="/download-file/{{ file.id }}/" class="ab dl" title="Download">&#11015;</a>
+<a href="/delete-file/{{ file.id }}/" class="ab del" onclick="return confirm('Delete?')" title="Delete">&#128465;</a>
+</div></td>
+</tr>{% empty %}<tr><td colspan="4" style="text-align:center;padding:40px;color:#475569">No files uploaded yet.</td></tr>{% endfor %}</tbody></table>
+</div>
+</div>
+<div>
+<div class="tabs">
+<button class="tab on" onclick="switchTab('cluster',this)">&#127968; Cluster</button>
+<button class="tab" onclick="switchTab('security',this)">&#128737; Security</button>
+<button class="tab" onclick="switchTab('heatmap',this)">&#128293; Heatmap</button>
+<button class="tab" onclick="switchTab('recovery',this)">&#128190; Recovery</button>
+<button class="tab" onclick="switchTab('organize',this)">&#128194; Organize</button>
+</div>
+<div id="panel-cluster" class="pnl on">
+<div class="card"><h3>&#128200; Cluster Health</h3><canvas id="storageChart"></canvas></div>
+<div class="card"><h3>&#128421; Infrastructure</h3>{% for node in nodes %}<div class="nc"><div class="nc-t"><span class="nc-n">{{ node.node_id|upper }}</span><span class="bg {% if node.status == 'online' %}on{% else %}off{% endif %}">{{ node.status }}</span></div><div class="nc-a">{{ node.host }}:{{ node.port }}</div><div style="font-size:10px;color:#475569;margin-top:4px">{{ node.file_count }} objects</div></div>{% endfor %}<a href="/repair-cluster/" class="btn bp bf2" style="margin-top:8px">&#128295; Repair Cluster</a></div>
+<div class="card"><h3>&#128202; Storage Analytics</h3><canvas id="analyticsChart" height="170"></canvas><div style="margin-top:10px;font-size:12px;color:#94a3b8"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Expiring Soon</span><strong style="color:#fbbf24">{{ expiring_files }}</strong></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Starred</span><strong style="color:#fbbf24">{{ starred_count }}</strong></div><div style="display:flex;justify-content:space-between"><span>Total Data</span><strong style="color:#f1f5f9">{{ total_mb }} MB</strong></div></div></div>
+</div>
+<div id="panel-security" class="pnl">
+<div class="card"><h3>&#128737; Security Center</h3><div class="scr ok" id="secScore">--</div><div style="text-align:center;font-size:12px;color:#64748b;margin-bottom:14px">Security Score</div><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn bp" style="flex:1" onclick="runAnomalyDetection()">&#128269; Scan Now</button><button class="btn" style="flex:1" onclick="switchTab('heatmap',document.querySelectorAll('.tab')[2])">&#128209; View Log</button></div><div id="anomalyAlerts"></div></div>
+<div class="card"><h3>&#128273; Access Control</h3><div style="font-size:12px;color:#64748b;margin-bottom:8px">{{ policy_count }} active policy(ies)</div><button class="btn bf2" onclick="openRBACModal()">&#9881; Manage Policies</button><div style="margin-top:10px;font-size:12px;color:#94a3b8"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Signed Files</span><strong style="color:#fbbf24">{{ signed_count }}</strong></div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>Total Accesses</span><strong style="color:#f1f5f9">{{ total_accesses }}</strong></div><div style="display:flex;justify-content:space-between"><span>This Week</span><strong style="color:#f1f5f9">{{ recent_accesses }}</strong></div></div></div>
+</div>
+<div id="panel-heatmap" class="pnl">
+<div class="card"><h3>&#128293; Access Heatmap</h3><div style="font-size:11px;color:#64748b;margin-bottom:6px">Hourly activity (last 7 days)</div><div id="heatmapGrid" class="hg"></div><div style="display:flex;justify-content:space-between;margin-top:4px;font-size:9px;color:#475569"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+<div class="card"><h3>&#128200; Storage Prediction</h3><canvas id="predictionChart" height="130"></canvas><div id="predInfo" style="margin-top:6px;font-size:12px;color:#64748b"></div></div>
+<div class="card"><h3>&#128203; Top Accessed Files</h3><div id="topFiles"></div></div>
+</div>
+<div id="panel-recovery" class="pnl">
+<div class="card"><h3>&#128190; Disaster Recovery</h3><div style="font-size:12px;color:#64748b;margin-bottom:12px">Simulate node failures and test recovery.</div>
+<div class="fg"><label class="fl">Test Type</label><select id="drTestType" class="fi2"><option value="node_failure">Node Failure</option><option value="data_corruption">Data Corruption</option><option value="network_partition">Network Partition</option><option value="full_recovery">Full Recovery</option></select></div>
+<div class="fg"><label class="fl">Target Node</label><select id="drTargetNode" class="fi2">{% for node in nodes %}<option value="{{ node.node_id }}">{{ node.node_id|upper }}</option>{% endfor %}</select></div>
+<button class="btn bd bf2" onclick="runDR()">&#9888; Simulate Failure</button><div id="drResults" style="margin-top:10px"></div></div>
+<div class="card"><h3>&#128337; Past Tests</h3><div id="drHistory" style="font-size:12px;color:#475569">Run a test to see history.</div></div>
+</div>
+<div id="panel-organize" class="pnl">
+<div class="card"><h3>&#128194; Smart Organization</h3><div style="font-size:12px;color:#64748b;margin-bottom:12px">AI suggests optimal folder structure.</div><button class="btn bp bf2" onclick="runOrganize()">&#128269; Analyze &amp; Suggest</button><div id="orgResults" style="margin-top:10px"></div></div>
+<div class="card"><h3>&#128336; Recent Activity</h3>{% for ev in recent_events %}<div class="ai2"><div><strong style="text-transform:uppercase;font-size:10px;color:#60a5fa">{{ ev.event_type }}</strong> <span style="color:#94a3b8">{{ ev.filename }}</span></div><span style="color:#475569;white-space:nowrap">{{ ev.timestamp|timesince }} ago</span></div>{% empty %}<div style="text-align:center;padding:20px;color:#475569">No activity yet</div>{% endfor %}</div>
+</div>
+</div>
+</div>
+</div>
+<div id="aiModal" class="mo"><div class="mb"><div class="mh"><h3>&#10024; AI Core Investigator</h3><button class="mc" onclick="closeModal('aiModal')">&times;</button></div><div id="aiText" style="font-size:14px;line-height:1.8;min-height:80px;color:#e2e8f0">Initializing...</div><div style="margin-top:16px;text-align:right"><button onclick="closeModal('aiModal')" class="btn bp">Done</button></div></div></div>
+<div id="previewModal" class="mo"><div class="mb w"><div class="mh"><h3>&#128065; File Preview</h3><button class="mc" onclick="closeModal('previewModal')">&times;</button></div><div id="pvName" style="font-size:12px;color:#94a3b8;margin-bottom:2px"></div><div id="pvMeta" style="font-size:11px;color:#64748b;margin-bottom:6px"></div><div id="pvContent" class="pv"><div style="text-align:center;padding:30px;color:#475569">Loading...</div></div></div></div>
+<div id="versionModal" class="mo"><div class="mb"><div class="mh"><h3>&#128193; Version History</h3><button class="mc" onclick="closeModal('versionModal')">&times;</button></div><div id="verName" style="font-size:12px;color:#94a3b8;margin-bottom:10px"></div><div id="verList"></div></div></div>
+<div id="shareModal" class="mo"><div class="mb"><div class="mh"><h3>&#128279; Create Secure Share Link</h3><button class="mc" onclick="closeModal('shareModal')">&times;</button></div><div id="shName" style="font-size:12px;color:#94a3b8;margin-bottom:14px"></div><div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:11px;color:#fca5a5">&#128274; View-only mode: Recipient can only view, cannot download or edit.</div><div style="display:flex;gap:10px"><div class="fg" style="flex:1"><label class="fl">Time Limit</label><input type="number" id="shDur" class="fi2" value="30" min="1"></div><div class="fg" style="flex:1"><label class="fl">Unit</label><select id="shUnit" class="fi2"><option value="seconds">Seconds</option><option value="minutes" selected>Minutes</option><option value="hours">Hours</option></select></div></div><div class="fg"><label class="fl">Password Protection (optional)</label><input type="text" id="shPwd" class="fi2" placeholder="Set a password to protect this link"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn bp" onclick="createShareLink()">&#128279; Generate Link</button><button class="btn" onclick="closeModal('shareModal')">Cancel</button></div><div id="shResult" style="margin-top:12px;display:none"><div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:10px;padding:14px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="font-size:11px;font-weight:700;color:#34d399">&#10003; LINK CREATED</span><span id="shExpiry" style="font-size:10px;color:#64748b"></span></div><div style="display:flex;gap:6px"><input type="text" id="shUrl" class="fi2" readonly style="font-size:11px;flex:1"><button class="btn bp" style="flex-shrink:0;padding:8px 14px" onclick="navigator.clipboard.writeText(document.getElementById('shUrl').value);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy Link',1500)">Copy Link</button></div></div></div></div></div>
+<div id="rbacModal" class="mo"><div class="mb"><div class="mh"><h3>&#128737; Access Control Policies</h3><button class="mc" onclick="closeModal('rbacModal')">&times;</button></div><div class="fg"><label class="fl">User</label><select id="rbacUser" class="fi2"></select></div><div class="fg"><label class="fl">Role</label><select id="rbacRole" class="fi2"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option><option value="auditor">Auditor</option></select></div><div class="fg"><label class="fl">Resource Pattern</label><input type="text" id="rbacRes" class="fi2" value="*" placeholder="e.g. /Finance/*"></div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn bp" onclick="createRBACPolicy()">Create</button><button class="btn" onclick="closeModal('rbacModal')">Cancel</button></div><div id="rbacResult" style="margin-top:10px;display:none"></div></div></div>
+<script>
+
+function closeModal(id){document.getElementById(id).style.display='none'}
+function openModal(id){['aiModal','previewModal','versionModal','shareModal','rbacModal'].forEach(function(m){closeModal(m)});document.getElementById(id).style.display='flex'}
+function switchTab(t,el){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});document.querySelectorAll('.pnl').forEach(function(x){x.classList.remove('on')});el.classList.add('on');document.getElementById('panel-'+t).classList.add('on');if(t==='security')loadScore();if(t==='heatmap')loadHeatmap();if(t==='recovery')loadDRHistory()}
+document.getElementById('fileSearch').addEventListener('keyup',function(){var v=this.value.toLowerCase();document.querySelectorAll('#fileTable tr').forEach(function(r){r.style.display=r.innerText.toLowerCase().indexOf(v)>=0?'':'none'})});
+var _st;document.getElementById('contentSearch').addEventListener('input',function(){clearTimeout(_st);var q=this.value.trim();if(q.length<2){document.getElementById('searchResults').style.display='none';return}_st=setTimeout(function(){fetch('/api/v1/files/search/?q='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(d){var el=document.getElementById('searchResults');if(!d.results.length){el.innerHTML='<div style="padding:6px;color:#64748b;font-size:12px">No results</div>'}else{var h='<div style="font-size:11px;color:#64748b;margin-bottom:4px"><strong>'+d.total_results+'</strong> result(s)</div>';d.results.forEach(function(r){h+='<div style="padding:6px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:4px"><strong style="color:#f1f5f9">'+r.filename+'</strong><div style="font-size:10px;color:#64748b">'+r.size_bytes+' bytes | '+r.match_type+'</div>'+(r.snippet?'<div style="font-size:10px;color:#64748b;font-style:italic;margin-top:2px">'+r.snippet+'</div>':'')+'</div>'});el.innerHTML=h}el.style.display='block'}).catch(function(){document.getElementById('searchResults').innerHTML='<div style="padding:6px;color:#f87171;font-size:12px">Search failed</div>';document.getElementById('searchResults').style.display='block'})},300)});
+function previewFile(id){openModal('previewModal');var c=document.getElementById('pvContent');c.innerHTML='<div style="text-align:center;padding:30px;color:#475569">Loading...</div>';fetch('/preview/'+id+'/').then(function(r){return r.json()}).then(function(d){document.getElementById('pvName').textContent=d.filename;document.getElementById('pvMeta').textContent='Size: '+(d.size/1024).toFixed(1)+' KB | '+d.type.toUpperCase();if(d.type==='pdf')c.innerHTML='<iframe src="'+d.data+'"></iframe>';else if(d.type==='image')c.innerHTML='<div style="text-align:center"><img src="'+d.data+'" style="max-width:100%;max-height:55vh;border-radius:6px"></div>';else if(d.type==='text')c.innerHTML='<pre>'+d.data.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre>'+(d.truncated?'<div style="text-align:center;color:#fbbf24;font-size:11px;margin-top:6px">Truncated</div>':'');else if(d.type==='video')c.innerHTML='<video controls style="width:100%;border-radius:6px"><source src="'+d.url+'"></video>';else if(d.type==='audio')c.innerHTML='<div style="text-align:center;padding:24px"><audio controls style="width:80%"><source src="'+d.url+'"></audio></div>';else c.innerHTML='<div style="text-align:center;padding:30px;color:#64748b">'+(d.message||'Preview not available')+'</div>'}).catch(function(e){c.innerHTML='<div style="text-align:center;padding:30px;color:#f87171">Failed: '+e.message+'</div>'})}
+function analyzeFile(id){openModal('aiModal');document.getElementById('aiText').innerHTML='Processing...';fetch('/ai-analyze/'+id+'/').then(function(r){return r.json()}).then(function(d){document.getElementById('aiText').innerHTML=d.summary?d.summary.replace(/\n/g,'<br>'):d.error})}
+function autoTagFile(id){fetch('/auto-tag/'+id+'/').then(function(r){return r.json()}).then(function(d){if(d.tags)alert('Tags: '+d.tags.join(', ')+'\nFolder: '+d.suggested_folder+'\nRefresh to see.');else alert('Error: '+(d.error||'Failed'))})}
+function signFile(id){if(!confirm('Digitally sign this file?'))return;fetch('/sign-file/'+id+'/').then(function(r){return r.json()}).then(function(d){if(d.verified)alert('Signed!\nSig: '+d.signature.substring(0,32)+'...\nBy: '+d.signed_by);else alert('Error')})}
+var _csf=null;function shareFile(id,fn){_csf=id;document.getElementById('shName').textContent=fn;document.getElementById('shResult').style.display='none';openModal('shareModal')}
+function createShareLink(){var m=document.getElementById('shDur').value,u=document.getElementById('shUnit').value,p=document.getElementById('shPwd').value;var url='/generate-link/'+_csf+'/?duration='+m+'&unit='+u;if(p)url+='&password='+encodeURIComponent(p);fetch(url).then(function(r){return r.json()}).then(function(d){if(d.share_url){document.getElementById('shUrl').value=d.share_url;document.getElementById('shExpiry').textContent='Expires in '+d.expires_in;document.getElementById('shResult').style.display='block'}else alert('Error: '+(d.error||'Failed'))})}
+function showVersions(fn){document.getElementById('verName').textContent=fn;document.getElementById('verList').innerHTML='<div style="text-align:center;padding:12px;color:#64748b">Loading...</div>';openModal('versionModal');fetch('/api/v1/files/'+fn+'/versions/').then(function(r){return r.json()}).then(function(d){var h='';if(!d.versions||!d.versions.length){h='<div style="text-align:center;padding:16px;color:#64748b">No versions yet.</div>'}else{h+='<div style="font-size:11px;color:#64748b;margin-bottom:6px">Current: v'+d.current_version+'</div>';d.versions.forEach(function(v){h+='<div class="vi"><div><strong style="color:#f1f5f9">v'+v.version_number+'</strong><div style="font-size:10px;color:#64748b">'+new Date(v.created_at).toLocaleString()+' | '+v.size_bytes+' bytes</div></div><button class="btn" style="font-size:10px;padding:4px 10px" onclick="restoreVer(\''+fn+'\','+v.version_number+')">Restore</button></div>'})}document.getElementById('verList').innerHTML=h})}
+function restoreVer(fn,v){if(!confirm('Restore to v'+v+'?'))return;fetch('/api/v1/files/'+fn+'/versions/'+v+'/restore/',{method:'POST'}).then(function(r){return r.json()}).then(function(d){alert(d.detail||'Restored!');closeModal('versionModal')})}
+function runAnomalyDetection(){document.getElementById('anomalyAlerts').innerHTML='<div style="text-align:center;padding:10px;color:#64748b">Scanning...</div>';fetch('/anomaly-detect/').then(function(r){return r.json()}).then(function(d){var s=document.getElementById('secScore');s.textContent=d.security_score;s.className='scr '+(d.security_score>=80?'ok':d.security_score>=50?'w':'b');var h='';if(!d.alerts.length){h='<div style="text-align:center;padding:12px;color:#34d399;font-size:12px">&#10003; No anomalies detected</div>'}else{d.alerts.forEach(function(a){h+='<div style="padding:8px 10px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:6px;border-left:3px solid '+(a.severity==='high'?'#f87171':a.severity==='medium'?'#fbbf24':'#60a5fa')+'"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><strong style="font-size:11px;color:#f1f5f9">'+a.type.replace('_',' ').toUpperCase()+'</strong><span style="font-size:9px;font-weight:700;color:#f87171">'+a.severity+'</span></div><div style="font-size:11px;color:#94a3b8">'+a.description+'</div><button class="btn" style="margin-top:4px;font-size:10px;padding:2px 8px" onclick="resolveAlert('+a.id+')">Resolve</button></div>'})}document.getElementById('anomalyAlerts').innerHTML=h})}
+function resolveAlert(id){fetch('/anomaly-resolve/'+id+'/',{method:'POST'}).then(function(){runAnomalyDetection()})}
+function loadScore(){fetch('/anomaly-detect/').then(function(r){return r.json()}).then(function(d){var s=document.getElementById('secScore');s.textContent=d.security_score;s.className='scr '+(d.security_score>=80?'ok':d.security_score>=50?'w':'b')})}
+function loadHeatmap(){fetch('/access-heatmap/').then(function(r){return r.json()}).then(function(d){var mx=1;d.hourly_pattern.forEach(function(v){if(v>mx)mx=v});var co=['rgba(255,255,255,0.03)','rgba(96,165,250,0.2)','rgba(96,165,250,0.35)','rgba(96,165,250,0.5)','rgba(96,165,250,0.7)','#60a5fa'];var h='';d.hourly_pattern.forEach(function(v,i){var idx=Math.min(5,Math.floor((v/mx)*5));h+='<div class="hc" style="background:'+co[idx]+';min-width:8px" title="'+i+':00 - '+v+'"></div>'});document.getElementById('heatmapGrid').innerHTML=h;var p=d.predictive;var um=(p.current_usage_bytes/(1024*1024)).toFixed(1);var lm=(p.limit_bytes/(1024*1024)).toFixed(0);var ph='<div>Current: <strong style="color:#f1f5f9">'+um+' MB</strong> / '+lm+' MB</div>';if(p.days_until_full!==null)ph+='<div style="margin-top:3px;color:'+(p.days_until_full<30?'#f87171':'#34d399')+'">Days until full: <strong>'+p.days_until_full+'</strong></div>';else ph+='<div style="margin-top:3px;color:#34d399">Storage growth stable</div>';document.getElementById('predInfo').innerHTML=ph;if(d.predictive.daily_sizes.length>0){var pc=document.getElementById('predictionChart');if(pc&&pc.getContext){new Chart(pc.getContext('2d'),{type:'line',data:{labels:d.predictive.daily_sizes.map(function(s){return s.date.substring(5)}),datasets:[{data:d.predictive.daily_sizes.map(function(s){return s.size_bytes}),borderColor:'#60a5fa',backgroundColor:'rgba(96,165,250,0.1)',fill:true,tension:.4,pointRadius:2}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#475569',font:{size:9}},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{color:'#475569',font:{size:9}},grid:{color:'rgba(255,255,255,0.03)'}}}}})}}var th='';d.file_access.slice(0,5).forEach(function(f){th+='<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:11px"><strong style="color:#f1f5f9">'+f.filename+'</strong><span style="color:#64748b">'+f.total_accesses+' views</span></div>'});document.getElementById('topFiles').innerHTML=th||'<div style="color:#475569;padding:6px;font-size:11px">No access data</div>'})}
+function runDR(){var tt=document.getElementById('drTestType').value,tn=document.getElementById('drTargetNode').value;document.getElementById('drResults').innerHTML='<div style="text-align:center;padding:10px;color:#fbbf24">Simulating...</div>';var fd=new FormData();fd.append('test_type',tt);fd.append('target_node',tn);fetch('/disaster-recovery/',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){var sc=d.recovery_score;var co=sc>=80?'#34d399':sc>=50?'#fbbf24':'#f87171';var h='<div class="drb" style="color:'+co+'">'+sc+'%</div><div style="text-align:center;font-size:12px;color:#64748b;margin-bottom:10px">Recovery Score</div><div style="font-size:11px;color:#94a3b8">Duration: '+d.duration_seconds+'s | Recovered: '+d.results.files_repaired+' | Missing: '+d.results.replicas_missing+'</div>';if(d.results.test_details){h+='<div style="margin-top:10px">';d.results.test_details.forEach(function(n){var c2=n.status==='online'?'#34d399':'#f87171';h+='<div style="display:flex;justify-content:space-between;padding:6px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:4px;font-size:11px"><strong style="color:'+c2+'">'+n.node.toUpperCase()+'</strong><span style="color:#94a3b8">'+n.status+' ('+n.files_available+' files)</span></div>'});h+='</div>'}document.getElementById('drResults').innerHTML=h;loadDRHistory()})}
+function loadDRHistory(){fetch('/disaster-recovery/').then(function(r){return r.json()}).then(function(d){if(!d.tests.length){document.getElementById('drHistory').innerHTML='<div style="color:#475569">No tests yet.</div>';return}var h='';d.tests.slice(0,5).forEach(function(t){var co=t.status==='completed'?'#34d399':t.status==='failed'?'#f87171':'#fbbf24';h+='<div style="display:flex;justify-content:space-between;padding:6px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:4px;font-size:11px"><strong style="color:#e2e8f0">'+t.type.replace('_',' ')+'</strong><span style="color:'+co+';font-size:10px;font-weight:700">'+t.status.toUpperCase()+'</span></div>'});document.getElementById('drHistory').innerHTML=h})}
+function runOrganize(){document.getElementById('orgResults').innerHTML='<div style="text-align:center;padding:10px;color:#64748b">Analyzing...</div>';fetch('/smart-organize/').then(function(r){return r.json()}).then(function(d){if(!d.suggestions.length){document.getElementById('orgResults').innerHTML='<div style="text-align:center;padding:14px;color:#34d399">&#10003; Files are well organized</div>';return}var h='<div style="font-size:11px;color:#64748b;margin-bottom:6px">'+d.suggestions.length+' suggestion(s)</div>';d.suggestions.forEach(function(s){h+='<div style="padding:8px 10px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:6px;background:rgba(255,255,255,0.02)"><strong style="color:#60a5fa">&#128193; '+s.folder+'</strong><div style="font-size:10px;color:#64748b;margin-top:3px">'+s.count+' files: '+s.files.map(function(f){return '<span class="tg2 u">'+f+'</span>'}).join(' ')+'</div></div>'});document.getElementById('orgResults').innerHTML=h})}
+function openRBACModal(){openModal('rbacModal');fetch('/rbac/policies/').then(function(r){return r.json()}).then(function(d){var sel=document.getElementById('rbacUser');sel.innerHTML='<option value="">-- Select --</option>';d.available_users.forEach(function(u){sel.innerHTML+='<option value="'+u.id+'">'+u.username+'</option>'});var h='<div style="margin-top:10px"><div class="fl">Existing Policies</div>';if(!d.policies.length)h+='<div style="color:#64748b;font-size:12px">None</div>';else d.policies.forEach(function(p){h+='<div style="padding:6px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:4px;font-size:11px"><strong style="color:#a78bfa">'+p.role.toUpperCase()+'</strong> on <span style="color:#e2e8f0">'+p.resource_pattern+'</span></div>'});h+='</div>';document.getElementById('rbacResult').innerHTML=h;document.getElementById('rbacResult').style.display='block'})}
+function createRBACPolicy(){var fd=new FormData();fd.append('user_id',document.getElementById('rbacUser').value);fd.append('role',document.getElementById('rbacRole').value);fd.append('resource_pattern',document.getElementById('rbacRes').value);fetch('/rbac/create/',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){alert(d.status?'Policy '+d.status+'!':'Error');openRBACModal()})}
+new Chart(document.getElementById('storageChart').getContext('2d'),{type:'doughnut',data:{labels:['Online','Offline'],datasets:[{data:[{{ online_nodes|default:1 }},3-{{ online_nodes|default:0 }}],backgroundColor:['#34d399','rgba(255,255,255,0.06)'],borderWidth:0}]},options:{cutout:'75%',plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{size:11},padding:10}}}}});
+var ac=document.getElementById('analyticsChart');if(ac){var tl={{ type_labels_json|safe }};var tc={{ type_counts_json|safe }};var tco=['#60a5fa','#a78bfa','#34d399','#fbbf24','#f87171','#818cf8','#f472b6','#22d3ee'];new Chart(ac.getContext('2d'),{type:'doughnut',data:{labels:tl.length?tl:['No files'],datasets:[{data:tc.length?tc:[1],backgroundColor:tl.length?tco.slice(0,tl.length):['rgba(255,255,255,0.06)'],borderWidth:0}]},options:{cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#64748b',font:{size:10},padding:8}}}}})}
+document.querySelectorAll('.mo').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)closeModal(m.id)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){['aiModal','previewModal','versionModal','shareModal','rbacModal'].forEach(function(id){closeModal(id)})}});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!-- django_backend/templates/upload.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DISTFS | Secure Upload</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root { --bg: #0d1117; --card: #161b22; --cyan: #58a6ff; --border: #30363d; --green: #238636; }
+        body { background: var(--bg); color: #c9d1d9; font-family: 'Inter', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .upload-box { width: 450px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .drop-zone { border: 2px dashed var(--border); border-radius: 8px; padding: 40px 20px; cursor: pointer; transition: 0.3s; margin-bottom: 20px; position: relative; }
+        .drop-zone:hover, .drop-zone.active { border-color: var(--cyan); background: rgba(88, 166, 255, 0.05); }
+        .drop-zone i { color: var(--cyan); margin-bottom: 10px; }
+        input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .btn-submit { background: var(--green); color: white; border: none; width: 100%; padding: 12px; border-radius: 6px; font-weight: 700; cursor: pointer; display: none; }
+        .file-list { text-align: left; font-size: 12px; margin-bottom: 15px; max-height: 150px; overflow-y: auto; }
+        .file-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); }
+        .progress-container { display: none; margin-top: 20px; }
+        .progress-bar { width: 0%; height: 6px; background: var(--cyan); border-radius: 3px; transition: 0.3s; }
+        a { color: var(--dim); text-decoration: none; font-size: 12px; display: block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="upload-box">
+    <h2 style="color: white; margin-bottom: 20px;">Upload to Cluster</h2>
+    
+    <form id="uploadForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="drop-zone" id="dropZone">
+            <i data-lucide="upload-cloud" style="width: 48px; height: 48px;"></i>
+            <p id="dropText">Drag & Drop or Click to Browse</p>
+            <p style="font-size: 11px; color: #8b949e;">Select multiple files at once</p>
+            <input type="file" name="files" id="fileInput" multiple required>
+        </div>
+
+        <div class="file-list" id="fileList"></div>
+        
+        <button type="submit" class="btn-submit" id="submitBtn">Initialize Upload</button>
+    </form>
+
+    <div class="progress-container" id="progressContainer">
+        <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px;">
+            <span>Uploading to Storage Nodes...</span>
+            <span id="percent">0%</span>
+        </div>
+        <div style="background: #30363d; border-radius: 3px;"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <a href="/"><i data-lucide="arrow-left" style="width: 12px; vertical-align: middle;"></i> Back to Dashboard</a>
+</div>
+
+<script>
+    lucide.createIcons();
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const submitBtn = document.getElementById('submitBtn');
+    const dropText = document.getElementById('dropText');
+
+    fileInput.addEventListener('change', (e) => {
+        fileList.innerHTML = '';
+        if(fileInput.files.length > 0) {
+            submitBtn.style.display = 'block';
+            dropText.innerText = `${fileInput.files.length} files selected`;
+            Array.from(fileInput.files).forEach(file => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `<span>${file.name}</span><span>${(file.size / 1024).toFixed(1)} KB</span>`;
+                fileList.appendChild(div);
+            });
+        }
+    });
+
+    // Custom Ajax Upload for Progress Bar
+    document.getElementById('uploadForm').onsubmit = function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const xhr = new XMLHttpRequest();
+        document.getElementById('progressContainer').style.display = 'block';
+        submitBtn.disabled = true;
+
+        xhr.upload.addEventListener('progress', (e) => {
+            const percent = (e.loaded / e.total) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('percent').innerText = Math.round(percent) + '%';
+        });
+
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState == 4 && xhr.status == 200) {
+                window.location.href = "/?msg=success";
+            }
+        };
+        xhr.open('POST', '/api/v1/files/upload/', true);
+        xhr.send(formData);
+    };
+</script>
+</body>
+</html>
